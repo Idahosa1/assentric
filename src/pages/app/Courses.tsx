@@ -32,17 +32,26 @@ export default function Courses() {
     };
   }, []);
 
-  // The arrow only appears when the cards do not all fit on screen.
-  const [overflows, setOverflows] = useState(false);
+  // Each arrow, with its fade, appears only when there is more to see on its side.
+  const [edges, setEdges] = useState({ left: false, right: false });
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 1);
+    const check = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setEdges({ left: el.scrollLeft > 2, right: max > 2 && el.scrollLeft < max - 2 });
+    };
     check();
     const ro = new ResizeObserver(check);
     ro.observe(el);
-    return () => ro.disconnect();
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", check);
+    };
   }, [learning.length]);
+
+  const scrollByCard = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 322, behavior: "smooth" });
 
   return (
     <div className="page-card courses" ref={pageRef}>
@@ -86,23 +95,16 @@ export default function Courses() {
                     </Link>
                   ))}
                 </div>
-                {overflows && (
-                  <div className="courses__fade">
-                    <button
-                      type="button"
-                      className="open-btn courses__next"
-                      aria-label="Scroll courses"
-                      onClick={() => {
-                        const el = scroller.current;
-                        if (!el) return;
-                        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-                        el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + 322, behavior: "smooth" });
-                      }}
-                    >
-                      <Icon src={arrowRight} size={16} />
-                    </button>
-                  </div>
-                )}
+                <div className={`courses__fade courses__fade--left${edges.left ? " is-on" : ""}`} aria-hidden={!edges.left}>
+                  <button type="button" className="open-btn courses__next" aria-label="Previous courses" tabIndex={edges.left ? 0 : -1} onClick={() => scrollByCard(-1)}>
+                    <Icon src={arrowRight} size={16} style={{ transform: "scaleX(-1)" }} />
+                  </button>
+                </div>
+                <div className={`courses__fade courses__fade--right${edges.right ? " is-on" : ""}`} aria-hidden={!edges.right}>
+                  <button type="button" className="open-btn courses__next" aria-label="More courses" tabIndex={edges.right ? 0 : -1} onClick={() => scrollByCard(1)}>
+                    <Icon src={arrowRight} size={16} />
+                  </button>
+                </div>
               </div>
             </section>
           )}
