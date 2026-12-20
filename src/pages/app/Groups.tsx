@@ -63,10 +63,14 @@ export default function Groups() {
       {picked && (
         <Modal title="Join Group" onClose={() => setPicked(null)}>
           <p className="join__info">
-            <Icon src={infoIcon} size={13.6667} />
+            <span className="join__info-icon">
+              <Icon src={infoIcon} size={13.6667} />
+            </span>
+            <span>
             {joinedGroup && joinedGroup !== picked.id
               ? `You are in Project Group #${joinedGroup}. Joining this group will move you out of it. Project groups can be changed once in 30 days`
               : "You can only join one project group at a time. Project groups can be changed once in 30 days"}
+            </span>
           </p>
           <div className="join">
             <img className="join__img" src={picked.image} alt="" />

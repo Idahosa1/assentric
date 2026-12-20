@@ -57,6 +57,7 @@
 }
 
 .group-card__about {
+  flex: 1;
   margin: 0;
   padding-bottom: 16px;
   border-bottom: 1px dashed var(--grey-500);
@@ -76,16 +77,31 @@
   width: 90px;
 }
 
+/* Info note from the Figma modal: a soft grey pill so it reads as a note, not body text. */
 .join__info {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  margin: 0 0 20px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 20px;
+  padding: 4px 6px;
+  border: 1px solid #f1f1f1;
+  border-radius: 8px;
+  background: #fafafa;
   font-size: 0.75rem;
   line-height: 1.1375rem;
-  color: var(--grey-800);
-  text-align: center;
+  color: var(--grey-900);
+  text-align: left;
+}
+
+.join__info-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
 }
 
 .join {
