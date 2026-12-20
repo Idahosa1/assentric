@@ -7,12 +7,14 @@ import { TextInput } from "../components/TextInput";
 import { Button } from "../components/Button";
 import { SocialButtons } from "../components/SocialButtons";
 import { Toast } from "../components/Toast";
-import { fakeRequest, nameFromEmail, validateEmail, type DoneState } from "../lib/demo";
+import { fakeRequest, nameFromEmail, validateEmail } from "../lib/demo";
+import { useApp } from "../state/AppState";
 
 type Errors = { email?: string; password?: string };
 
 export default function SignIn() {
   const navigate = useNavigate();
+  const { setUser, showToast } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -28,15 +30,17 @@ export default function SignIn() {
     if (next.email || next.password) return;
     setSubmitting(true);
     await fakeRequest();
-    const state: DoneState = { kind: "signed-in", name: nameFromEmail(email), email: email.trim() };
-    navigate("/done", { state });
+    setUser({ name: nameFromEmail(email), email: email.trim() });
+    showToast("Signed in");
+    navigate("/dashboard");
   }
 
   async function onSocial(provider: "Google" | "Apple") {
     setSocial(provider);
     await fakeRequest();
-    const state: DoneState = { kind: "signed-in", name: "there", via: provider };
-    navigate("/done", { state });
+    setUser({ name: "Kingsley Iyamu", email: "Idahosaiyamu@gmail.com" });
+    showToast(`Signed in with ${provider}`);
+    navigate("/dashboard");
   }
 
   const edit = (key: keyof Errors, set: (v: string) => void) => (v: string) => {

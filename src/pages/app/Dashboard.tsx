@@ -1,0 +1,389 @@
+import { useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import statClock from "../../assets/app/stat-clock.svg";
+import statGps from "../../assets/app/stat-gps.svg";
+import statPercent from "../../assets/app/stat-percent.svg";
+import statAward from "../../assets/app/stat-award.svg";
+import calendarIcon from "../../assets/app/calendar-dark.svg";
+import arrowLeft from "../../assets/app/arrow-left.svg";
+import arrowRight from "../../assets/app/arrow-right.svg";
+import awardIcon from "../../assets/app/award-dark.svg";
+import arrowUp from "../../assets/app/arrow-up.svg";
+import arrowUpSmall from "../../assets/app/arrow-up-small.svg";
+import proficiencyIcon from "../../assets/app/proficiency.svg";
+import chevronSmall from "../../assets/app/chevron-small.svg";
+import gpsIcon from "../../assets/app/gps-dark.svg";
+import awardGreen from "../../assets/app/award-green.svg";
+import menuDots from "../../assets/app/menu-dots.svg";
+import bellBlue from "../../assets/app/bell-blue.svg";
+import bellDuotone from "../../assets/app/bell-duotone.svg";
+import { Icon } from "../../ui/Icon";
+import { Gauge } from "../../ui/Gauge";
+import { useClickOutside } from "../../ui/useClickOutside";
+import { firstNameOf, useApp } from "../../state/AppState";
+import { continueLearning } from "../../data/courses";
+import { history, type Badge } from "../../data/history";
+import { frontend, lastMonth } from "../../data/proficiency";
+import {
+  DEMO_TODAY,
+  addDays,
+  dayShort,
+  formatHour,
+  monthLabel,
+  pad2,
+  parseDate,
+  startOfWeek,
+  toKey,
+  weekDays,
+  weekOfMonth,
+} from "../../data/schedule";
+import "./dashboard.css";
+
+export default function Dashboard() {
+  const { user } = useApp();
+  const navigate = useNavigate();
+  const first = firstNameOf(user.name);
+  const completed = history.length;
+
+  return (
+    <div className="page-card dash">
+      <div className="dash__top">
+        <div>
+          <h1 className="page-title">Welcome {first}! 🖐</h1>
+          <p className="page-sub">Well done! You have completed {completed} tests. Keep learning and improving your skill!</p>
+        </div>
+        <button type="button" className="abtn abtn--primary abtn--lg dash__cta" onClick={() => navigate(`/exam?name=${encodeURIComponent(first)}`)}>
+          Start an exam
+        </button>
+      </div>
+
+      <div className="dash__grid">
+        <div className="dash__stats">
+          <Stat icon={statClock} label="Total Time spent (mins)" value="360" />
+          <Stat icon={statGps} label="No. of tests taken" value={String(completed)} />
+          <Stat icon={statPercent} label="Average score (%)" value="80%" extra="(484/600)" />
+          <Stat icon={statAward} label="Courses taken" value={String(continueLearning.length)} />
+        </div>
+        <MiniSchedule />
+        <Proficiency />
+        <Learning />
+      </div>
+
+      <div className="dash__bottom">
+        <History />
+        <Alerts />
+      </div>
+    </div>
+  );
+}
+
+function Stat({ icon, label, value, extra }: { icon: string; label: string; value: string; extra?: string }) {
+  return (
+    <div className="stat">
+      <div className="stat__label">
+        <span className="stat__icon">
+          <Icon src={icon} size={16} />
+        </span>
+        {label}
+      </div>
+      <p className="stat__value">
+        {value}
+        {extra && <span className="stat__extra">{extra}</span>}
+      </p>
+    </div>
+  );
+}
+
+function MiniSchedule() {
+  const { events } = useApp();
+  const [monday, setMonday] = useState(() => startOfWeek(parseDate(DEMO_TODAY)));
+  const [selected, setSelected] = useState(DEMO_TODAY);
+  const days = weekDays(monday);
+
+  const dayEvents = useMemo(
+    () => events.filter((e) => e.date === selected).sort((a, b) => a.start - b.start),
+    [events, selected],
+  );
+
+  const shift = (n: number) => {
+    const next = addDays(monday, n * 7);
+    setMonday(next);
+    setSelected(toKey(next));
+  };
+
+  return (
+    <section className="panel mini-sched" aria-label="Schedule">
+      <div className="panel__top">
+        <span className="panel__label">
+          <Icon src={calendarIcon} />
+          {monthLabel(parseDate(selected))}
+        </span>
+        <div className="mini-sched__arrows">
+          <span className="mini-sched__week">Week {weekOfMonth(monday)}</span>
+          <button type="button" className="open-btn" aria-label="Previous week" onClick={() => shift(-1)}>
+            <Icon src={arrowLeft} size={16} />
+          </button>
+          <button type="button" className="open-btn" aria-label="Next week" onClick={() => shift(1)}>
+            <Icon src={arrowRight} size={16} />
+          </button>
+        </div>
+      </div>
+
+      <div className="mini-sched__days" role="tablist" aria-label="Days">
+        {days.map((d) => {
+          const key = toKey(d);
+          const on = key === selected;
+          const has = events.some((e) => e.date === key);
+          return (
+            <button key={key} type="button" role="tab" aria-selected={on} className={`day-pill${on ? " day-pill--on" : ""}`} onClick={() => setSelected(key)}>
+              <span className="day-pill__name">{dayShort(d)}</span>
+              <span className="day-pill__num">{pad2(d.getDate())}</span>
+              {has && !on && <span className="day-pill__dot" aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mini-sched__list">
+        {dayEvents.length === 0 ? (
+          <div className="empty empty--small">
+            <p className="empty__title">Nothing scheduled</p>
+            <Link className="empty__text link" to="/schedule">
+              Plan this day in your schedule
+            </Link>
+          </div>
+        ) : (
+          dayEvents.map((e) => (
+            <Link key={e.id} to="/schedule" className="mini-sched__item">
+              <span className="mini-sched__time">
+                {formatHour(e.start, "long")} - {formatHour(e.end, "long")}
+              </span>
+              <span className="mini-sched__title">{e.title}</span>
+            </Link>
+          ))
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Proficiency() {
+  const [view, setView] = useState<"Frontend lang." | "Last month">("Frontend lang.");
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useClickOutside(ref, open, () => setOpen(false));
+  const data = view === "Frontend lang." ? frontend : lastMonth;
+
+  return (
+    <section className="panel prof" aria-label="Proficiency">
+      <div className="panel__top">
+        <span className="panel__label">
+          <Icon src={proficiencyIcon} />
+          Proficiency
+        </span>
+        <div className="popover-anchor" ref={ref}>
+          <button type="button" className="select-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {view}
+            <Icon src={chevronSmall} size={8} className={open ? "flip" : ""} />
+          </button>
+          {open && (
+            <div className="popover" role="menu">
+              {(["Frontend lang.", "Last month"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={v === view}
+                  className={`menu-item${v === view ? " menu-item--selected" : ""}`}
+                  onClick={() => {
+                    setView(v);
+                    setOpen(false);
+                  }}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="prof__chart">
+        <div className="prof__axis" aria-hidden="true">
+          {[100, 80, 60, 40, 20, 0].map((n) => (
+            <span key={n}>{n}%</span>
+          ))}
+        </div>
+        <div className="prof__plot">
+          <div className="prof__lines" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <span key={n} />
+            ))}
+          </div>
+          <div className="prof__bars">
+            {data.map((s) => (
+              <div key={s.name} className="prof__col">
+                <div className="prof__track" tabIndex={0} aria-label={`${s.name}: ${s.value}%`}>
+                  <div className="prof__fill" style={{ height: `calc(${s.value}% - 2px)` }} />
+                  <span className="prof__tip">
+                    {s.name} · {s.value}%
+                  </span>
+                </div>
+                <Icon src={s.icon} w={s.w} h={s.h} className="prof__icon" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Learning() {
+  return (
+    <section className="panel learning" aria-label="Learning">
+      <div className="panel__top">
+        <span className="panel__label">
+          <Icon src={awardIcon} />
+          Learning
+        </span>
+        <Link to="/courses" className="open-btn" aria-label="Open courses">
+          <Icon src={arrowUp} size={16} className="icon-45" />
+        </Link>
+      </div>
+      <div className="learning__list">
+        {continueLearning.map((c) => (
+          <Link key={c.id} to={`/courses/${c.id}`} className="learn-row">
+            <img className="learn-row__img" src={c.image} alt="" />
+            <span className="learn-row__text">
+              <span className="learn-row__title">{c.title}</span>
+              <span className="learn-row__sub">Also taken by {c.takenBy} people</span>
+            </span>
+            <span className="learn-row__gauge">
+              <Gauge done={c.done ?? 0} total={c.lessons} />
+              <span className="learn-row__lessons">
+                {c.done}/{c.lessons} lessons
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const badgeClass: Record<Badge, string> = {
+  Excellent: "chip--green",
+  "Very good": "chip--green",
+  Good: "chip--yellow",
+  Fair: "chip--red",
+};
+
+function History() {
+  const { showToast } = useApp();
+  const [all, setAll] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
+  const rows = all ? history : history.slice(0, 4);
+
+  return (
+    <section className="panel history" aria-label="History">
+      <div className="panel__top">
+        <span className="panel__label">
+          <Icon src={gpsIcon} />
+          History
+        </span>
+        <button type="button" className="open-btn open-btn--pill" onClick={() => setAll(!all)}>
+          {all ? "Show less" : "View All"}
+          <Icon src={arrowUpSmall} size={12} className={all ? "" : "icon-45"} />
+        </button>
+      </div>
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Test Name</th>
+              <th>Content</th>
+              <th>Test Type</th>
+              <th>Percentile</th>
+              <th>Badge</th>
+              <th>Date</th>
+              <th aria-label="Actions" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="table__ellipsis">{r.name}</td>
+                <td className="table__ellipsis table__content">{r.content}</td>
+                <td>
+                  <span className={`chip${r.type === "Exam" ? " chip--blue" : ""}`}>{r.type}</span>
+                </td>
+                <td>{r.percentile}%</td>
+                <td>
+                  <span className={`chip ${badgeClass[r.badge]}`}>
+                    {(r.badge === "Excellent" || r.badge === "Very good") && <Icon src={awardGreen} size={16} />}
+                    {r.badge}
+                  </span>
+                </td>
+                <td className="table__date">{r.date}</td>
+                <td className="table__action">
+                  <RowMenu
+                    open={menu === r.id}
+                    onToggle={() => setMenu(menu === r.id ? null : r.id)}
+                    onClose={() => setMenu(null)}
+                    onPick={(label) => {
+                      setMenu(null);
+                      showToast(`${label} for "${r.name}" is not part of this demo yet`);
+                    }}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function RowMenu({ open, onToggle, onClose, onPick }: { open: boolean; onToggle: () => void; onClose: () => void; onPick: (l: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useClickOutside(ref, open, onClose);
+  return (
+    <div className="popover-anchor" ref={ref}>
+      <button type="button" className="dots-btn" aria-label="Test actions" aria-expanded={open} onClick={onToggle}>
+        <Icon src={menuDots} style={{ transform: "rotate(-90deg)" }} />
+      </button>
+      {open && (
+        <div className="popover" role="menu">
+          {["View result", "Retake test", "Share result"].map((l) => (
+            <button key={l} type="button" role="menuitem" className="menu-item" onClick={() => onPick(l)}>
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Alerts() {
+  const { showToast } = useApp();
+  return (
+    <section className="panel alerts" aria-label="Alerts">
+      <div className="panel__top">
+        <span className="panel__label">
+          <Icon src={bellBlue} />
+          Alerts
+        </span>
+        <button type="button" className="open-btn" aria-label="Open alerts" onClick={() => showToast("You are all caught up")}>
+          <Icon src={arrowUp} size={16} className="icon-45" />
+        </button>
+      </div>
+      <div className="empty alerts__empty">
+        <Icon src={bellDuotone} size={48} />
+        <p className="empty__title">No notifications yet</p>
+      </div>
+    </section>
+  );
+}

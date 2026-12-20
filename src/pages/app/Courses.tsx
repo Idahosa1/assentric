@@ -1,0 +1,124 @@
+import { useRef } from "react";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import arrowRight from "../../assets/app/arrow-right.svg";
+import infoCircle from "../../assets/app/info-circle.svg";
+import { Icon } from "../../ui/Icon";
+import { Gauge } from "../../ui/Gauge";
+import { useApp } from "../../state/AppState";
+import { availableCourses, continueLearning, type Course } from "../../data/courses";
+import type { ShellContext } from "../../app/AppShell";
+import "./courses.css";
+
+const matches = (c: Course, q: string) => c.title.toLowerCase().includes(q.trim().toLowerCase());
+
+export default function Courses() {
+  const { query } = useOutletContext<ShellContext>();
+  const scroller = useRef<HTMLDivElement>(null);
+  const learning = continueLearning.filter((c) => matches(c, query));
+  const available = availableCourses.filter((c) => matches(c, query));
+  const nothing = learning.length === 0 && available.length === 0;
+
+  return (
+    <div className="page-card courses">
+      {nothing ? (
+        <div className="empty">
+          <p className="empty__title">No courses match "{query}"</p>
+          <p className="empty__text">Check the spelling or try a shorter word, such as "HTML" or "Swift".</p>
+        </div>
+      ) : (
+        <>
+          {learning.length > 0 && (
+            <section aria-label="Continue learning">
+              <h2 className="courses__heading">
+                Pick up from where you left off <span className="chip">{learning.length}</span>
+              </h2>
+              <div className="courses__strip">
+                <div className="courses__scroller" ref={scroller}>
+                  {learning.map((c) => (
+                    <Link key={c.id} to={`/courses/${c.id}`} className="resume-card">
+                      <span className="resume-card__head">
+                        <img className="resume-card__img" src={c.image} alt="" />
+                        <span className="resume-card__text">
+                          <span className="resume-card__title">{c.title}</span>
+                          <span className="resume-card__sub">Also taken by {c.takenBy} people</span>
+                        </span>
+                      </span>
+                      <span className="resume-card__progress">
+                        <Gauge done={c.done ?? 0} total={c.lessons} />
+                        <span className="resume-card__meta">
+                          <span>{Math.round(((c.done ?? 0) / c.lessons) * 100)}% complete</span>
+                          <span>
+                            {c.done}/{c.lessons} lessons
+                          </span>
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+                {learning.length > 4 && (
+                  <div className="courses__fade">
+                    <button
+                      type="button"
+                      className="open-btn courses__next"
+                      aria-label="Scroll courses"
+                      onClick={() => {
+                        const el = scroller.current;
+                        if (!el) return;
+                        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+                        el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + 322, behavior: "smooth" });
+                      }}
+                    >
+                      <Icon src={arrowRight} size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {available.length > 0 && (
+            <section aria-label="Available courses" className="courses__available">
+              <h2 className="page-title">Available Courses</h2>
+              <p className="page-sub">Pick a course, learn and improve your skills</p>
+              <div className="course-grid">
+                {available.map((c) => (
+                  <CourseCard key={c.id} course={c} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function CourseCard({ course }: { course: Course }) {
+  const { enrolled, toggleEnroll, showToast } = useApp();
+  const navigate = useNavigate();
+  const on = enrolled.has(course.id);
+  return (
+    <article className="course-card">
+      <Link to={`/courses/${course.id}`} className="course-card__link">
+        <img className="course-card__img" src={course.image} alt="" />
+        <span className="course-card__sub">Also taken by {course.takenBy} people</span>
+        <span className="course-card__title">{course.title}</span>
+      </Link>
+      <div className="course-card__ctas">
+        <button
+          type="button"
+          className={`abtn abtn--sm ${on ? "abtn--done" : "abtn--primary"}`}
+          onClick={() => {
+            const now = toggleEnroll(course.id);
+            showToast(now ? `You are enrolled in "${course.title}"` : "Enrollment cancelled");
+          }}
+        >
+          {on ? "Enrolled ✓" : "Enroll for course"}
+        </button>
+        <button type="button" className="square-btn" aria-label={`About ${course.title}`} onClick={() => navigate(`/courses/${course.id}`)}>
+          <Icon src={infoCircle} size={17.0333} />
+        </button>
+      </div>
+    </article>
+  );
+}

@@ -18,7 +18,7 @@ const copy: Record<DoneState["kind"], (s: DoneState) => { title: string; body: s
   }),
 };
 
-// Stand-in for the dashboard and exam screens, which come next.
+// Shown after the exam onboarding, until the exam screen is designed.
 export default function DemoDone() {
   const { state } = useLocation() as { state: DoneState | null };
   if (!state) return <Navigate to="/sign-up" replace />;
@@ -37,15 +37,14 @@ export default function DemoDone() {
           <p className="auth__subtitle">{body}</p>
         </div>
         <p className="done__note">
-          This is a demo, so nothing you typed was saved. The {state.kind === "exam" ? "exam screen" : "dashboard"} is the next screen we
-          build.
+          This is a demo, so nothing you typed was saved. The exam screen itself is not designed yet, so your dashboard is the next stop.
         </p>
         <div className="done__links">
-          <Link className="btn btn--primary" to="/sign-up">
-            Back to sign up
+          <Link className="btn btn--primary" to="/dashboard">
+            Go to your dashboard
           </Link>
-          <Link className="btn btn--social" to="/exam">
-            Try the exam link flow
+          <Link className="btn btn--social" to="/sign-up">
+            Back to sign up
           </Link>
         </div>
       </div>

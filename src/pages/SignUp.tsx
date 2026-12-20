@@ -7,12 +7,14 @@ import { TextInput } from "../components/TextInput";
 import { Button } from "../components/Button";
 import { SocialButtons } from "../components/SocialButtons";
 import { Toast } from "../components/Toast";
-import { fakeRequest, firstName, validateEmail, validateName, validatePassword, type DoneState } from "../lib/demo";
+import { fakeRequest, firstName, validateEmail, validateName, validatePassword } from "../lib/demo";
+import { useApp } from "../state/AppState";
 
 type Errors = { name?: string; email?: string; password?: string };
 
 export default function SignUp() {
   const navigate = useNavigate();
+  const { setUser, showToast } = useApp();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,15 +32,17 @@ export default function SignUp() {
     if (next.name || next.email || next.password) return;
     setSubmitting(true);
     await fakeRequest();
-    const state: DoneState = { kind: "signed-up", name: firstName(name), email: email.trim() };
-    navigate("/done", { state });
+    setUser({ name: name.trim(), email: email.trim() });
+    showToast(`Welcome to Assentric, ${firstName(name)}`);
+    navigate("/dashboard");
   }
 
   async function onSocial(provider: "Google" | "Apple") {
     setSocial(provider);
     await fakeRequest();
-    const state: DoneState = { kind: "signed-up", name: "there", via: provider };
-    navigate("/done", { state });
+    setUser({ name: "Kingsley Iyamu", email: "Idahosaiyamu@gmail.com" });
+    showToast(`Signed up with ${provider}`);
+    navigate("/dashboard");
   }
 
   // Clear a field's error as soon as the user edits it.
