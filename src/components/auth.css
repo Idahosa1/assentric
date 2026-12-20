@@ -17,7 +17,7 @@
 
 .auth__form-inner {
   width: 100%;
-  max-width: 484px;
+  max-width: 30.25rem;
   margin: auto 0;
   display: flex;
   flex-direction: column;
@@ -33,7 +33,7 @@
 }
 
 .badge + .auth__form {
-  margin-top: 24px;
+  margin-top: 12px;
 }
 
 .auth__heading {
@@ -43,15 +43,15 @@
 }
 
 .auth__title {
-  font-size: 20px;
-  line-height: 26px;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
   font-weight: 600;
   color: var(--grey-950);
 }
 
 .auth__subtitle {
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-800);
 }
 
@@ -82,8 +82,8 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   font-weight: 600;
   color: var(--grey-700);
   cursor: pointer;
@@ -112,8 +112,8 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   font-weight: 400;
   color: var(--primary-300);
   cursor: pointer;
@@ -157,7 +157,7 @@
 }
 
 .field__label {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: normal;
   color: var(--grey-700);
@@ -201,8 +201,8 @@
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
   color: var(--grey-950);
 }
 
@@ -226,8 +226,8 @@
 }
 
 .field__error {
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--danger);
 }
 
@@ -242,8 +242,8 @@
   padding: 13.5px 12px;
   border: 0;
   border-radius: var(--radius-lg);
-  font-size: 16px;
-  line-height: 20.8px;
+  font-size: 1rem;
+  line-height: 1.3rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -359,8 +359,8 @@
 }
 
 .hero__logo-text {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 600;
   color: var(--white);
 }
@@ -418,6 +418,7 @@
   margin: 1px;
 }
 
+/* The image card keeps fixed pixel sizes so it always fits the glass panel. */
 .hero__copy {
   width: 178px;
 }
@@ -445,7 +446,7 @@
   border-radius: var(--radius-lg);
   background: var(--grey-950);
   color: var(--white);
-  font-size: 14px;
+  font-size: 0.875rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   animation: toast-in 0.2s ease-out;
   z-index: 10;
@@ -482,8 +483,8 @@
   padding: 12px 14px;
   border-radius: var(--radius-lg);
   background: #f7f7f7;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-800);
 }
 
