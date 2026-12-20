@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router-dom";
 import arrowLeft from "../../assets/app/arrow-left-20.svg";
 import arrowRight from "../../assets/app/arrow-right-20.svg";
-import arrowDown from "../../assets/app/arrow-down-grey.svg";
+import arrowDown from "../../assets/app/arrow-down.svg";
 import addIcon from "../../assets/app/add.svg";
 import { Icon } from "../../ui/Icon";
 import { Modal } from "../../ui/Modal";
@@ -27,10 +27,12 @@ import type { ShellContext } from "../../app/AppShell";
 import "./schedule.css";
 
 type View = "Day" | "Week" | "Month";
-const FIRST_HOUR = 8;
-const LAST_HOUR = 20;
+// The full day is shown; the grid opens scrolled to the start of the working day.
+const FIRST_HOUR = 0;
+const LAST_HOUR = 24;
+const OPEN_AT_HOUR = 8;
 const HOUR_PX = 56;
-const hours = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
+const hours = Array.from({ length: LAST_HOUR - FIRST_HOUR }, (_, i) => FIRST_HOUR + i);
 const colors: EventColor[] = ["blue", "purple", "green", "red", "yellow", "grey"];
 
 export default function Schedule() {
@@ -43,6 +45,7 @@ export default function Schedule() {
   const [adding, setAdding] = useState<string | null>(null);
   const [viewing, setViewing] = useState<CalEvent | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   useClickOutside(menuRef, menuOpen, () => setMenuOpen(false));
 
   const q = query.trim().toLowerCase();
@@ -55,6 +58,11 @@ export default function Schedule() {
   }, [visible]);
 
   const days = view === "Day" ? [cursor] : weekDays(startOfWeek(cursor));
+
+  // Open the day grid at 8am; earlier and later hours are a scroll away.
+  useLayoutEffect(() => {
+    if (view !== "Month" && scrollRef.current) scrollRef.current.scrollTop = (OPEN_AT_HOUR - FIRST_HOUR) * HOUR_PX - 8;
+  }, [view]);
 
   const step = (dir: 1 | -1) => {
     if (view === "Month") setCursor((c) => new Date(c.getFullYear(), c.getMonth() + dir, 1));
@@ -88,7 +96,7 @@ export default function Schedule() {
         <h1 className="sched__month">{monthLabel(view === "Month" ? cursor : days[0])}</h1>
         <div className="popover-anchor" ref={menuRef}>
           <button type="button" className="sched__view" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-            {view} <Icon src={arrowDown} size={16} />
+            {view} <Icon src={arrowDown} size={16} className={menuOpen ? "flip" : ""} />
           </button>
           {menuOpen && (
             <div className="popover" role="menu">
@@ -150,6 +158,7 @@ export default function Schedule() {
               );
             })}
           </div>
+          <div className="cal__scroll" ref={scrollRef}>
           <div className="cal__body">
             <div className="cal__times">
               {hours.map((h) => (
@@ -187,6 +196,7 @@ export default function Schedule() {
                 </div>
               );
             })}
+          </div>
           </div>
         </div>
       )}
@@ -320,7 +330,6 @@ function AddEventModal({
     const s = toNum(start);
     const en = toNum(end);
     if (en <= s) next.end = "End time must be after the start time";
-    else if (s < FIRST_HOUR || en > LAST_HOUR) next.end = "Keep events between 8am and 8pm";
     setErrors(next);
     if (Object.keys(next).length) return;
     onSave({ title: title.trim(), date, start: s, end: en, color });
