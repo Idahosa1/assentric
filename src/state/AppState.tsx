@@ -19,6 +19,13 @@ type AppState = {
   leaveGroup: () => void;
   enrolled: Set<string>;
   toggleEnroll: (id: string) => boolean;
+  /** The dashboard starts empty; "Load demo stats" fills it. */
+  statsLoaded: boolean;
+  /** True from the moment stats load until the dashboard has played its intro. */
+  statsIntro: boolean;
+  loadStats: () => void;
+  clearStats: () => void;
+  endStatsIntro: () => void;
   toast: string | null;
   showToast: (msg: string) => void;
   clearToast: () => void;
@@ -32,6 +39,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [joinedGroup, setJoinedGroup] = useState<number | null>(null);
   const [enrolled, setEnrolled] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
+  const [statsLoaded, setStatsLoaded] = useState(false);
+  const [statsIntro, setStatsIntro] = useState(false);
 
   const addEvent = useCallback((e: Omit<CalEvent, "id">) => {
     setEvents((prev) => [...prev, { ...e, id: `u${Date.now()}` }]);
@@ -54,7 +63,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       setUser,
-      signOut: () => setUser(DEFAULT_USER),
+      signOut: () => {
+        setUser(DEFAULT_USER);
+        setStatsLoaded(false);
+      },
       events,
       addEvent,
       removeEvent,
@@ -63,11 +75,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       leaveGroup: () => setJoinedGroup(null),
       enrolled,
       toggleEnroll,
+      statsLoaded,
+      statsIntro,
+      loadStats: () => {
+        setStatsLoaded(true);
+        setStatsIntro(true);
+      },
+      clearStats: () => {
+        setStatsLoaded(false);
+        setStatsIntro(false);
+      },
+      endStatsIntro: () => setStatsIntro(false),
       toast,
       showToast: setToast,
       clearToast: () => setToast(null),
     }),
-    [user, events, addEvent, removeEvent, joinedGroup, enrolled, toggleEnroll, toast],
+    [user, events, addEvent, removeEvent, joinedGroup, enrolled, toggleEnroll, toast, statsLoaded, statsIntro],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

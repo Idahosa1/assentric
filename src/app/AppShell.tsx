@@ -40,7 +40,7 @@ const placeholders: Record<string, string> = {
 };
 
 export function AppShell() {
-  const { user, signOut, showToast } = useApp();
+  const { user, signOut, showToast, statsLoaded, clearStats } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
   const section = "/" + (location.pathname.split("/")[1] ?? "");
@@ -161,6 +161,20 @@ export function AppShell() {
               <button type="button" role="menuitem" className="menu-item" onClick={() => { setMenu(null); showToast("Profile settings are not part of this demo yet"); }}>
                 Profile settings
               </button>
+              {statsLoaded && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menu-item"
+                  onClick={() => {
+                    setMenu(null);
+                    clearStats();
+                    navigate("/dashboard");
+                  }}
+                >
+                  Clear demo stats
+                </button>
+              )}
               <button
                 type="button"
                 role="menuitem"

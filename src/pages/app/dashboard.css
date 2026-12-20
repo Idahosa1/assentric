@@ -314,7 +314,7 @@
   min-height: 3px;
   border-radius: 10px;
   background: repeating-linear-gradient(-45deg, #4cb1ff 0 2px, #6fc0ff 2px 4px);
-  transition: height 0.45s ease;
+  transition: height 0.45s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .prof__tip {
@@ -550,4 +550,97 @@
   .learn-row__gauge {
     width: 80px;
   }
+}
+
+/* ---------- Empty dashboard ---------- */
+.dash-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 32rem;
+  margin-top: 24px;
+  padding: 40px 24px;
+  border: 1px dashed var(--grey-500);
+  border-radius: 16px;
+  background: #fcfcfc;
+  text-align: center;
+}
+
+.dash-empty__art {
+  width: 13.75rem;
+  height: auto;
+  margin-bottom: 20px;
+}
+
+.dash-empty__title {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+  color: var(--grey-950);
+}
+
+.dash-empty__text {
+  max-width: 24rem;
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
+  color: var(--grey-800);
+}
+
+.dash-empty__demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 6px 12px;
+  border: 1px solid #a5d8ff;
+  border-radius: 99px;
+  background: var(--primary-50);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  color: var(--primary-500);
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dash-empty__demo:hover:not(:disabled) {
+    background: #dbefff;
+  }
+}
+
+.dash-empty__demo:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.dash-empty__demo:disabled {
+  cursor: progress;
+}
+
+.dash-empty__demo:focus-visible {
+  outline: 2px solid var(--primary-300);
+  outline-offset: 2px;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #a5d8ff;
+  border-top-color: var(--primary-500);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stat__value span[data-motion="count"],
+.stat__value {
+  font-variant-numeric: tabular-nums;
 }

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import statClock from "../../assets/app/stat-clock.svg";
 import statGps from "../../assets/app/stat-gps.svg";
@@ -37,49 +37,106 @@ import {
   weekDays,
   weekOfMonth,
 } from "../../data/schedule";
+import { EmptyIllustration } from "./dashboard/EmptyIllustration";
+import { playDashboardIntro, playEmptyExit } from "./dashboard/intro";
 import "./dashboard.css";
 
 export default function Dashboard() {
-  const { user } = useApp();
+  const { user, statsLoaded, statsIntro, loadStats, endStatsIntro } = useApp();
   const navigate = useNavigate();
   const first = firstNameOf(user.name);
   const completed = history.length;
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // Play the load-in once, right after "Load demo stats", before the first paint.
+  const introRef = useRef<ReturnType<typeof playDashboardIntro> | null>(null);
+  useLayoutEffect(() => {
+    if (!statsLoaded || !statsIntro || !bodyRef.current) return;
+    introRef.current = playDashboardIntro(bodyRef.current);
+    endStatsIntro();
+  }, [statsLoaded, statsIntro, endStatsIntro]);
+  // Leaving mid-intro snaps everything to its final state.
+  useLayoutEffect(() => () => void introRef.current?.progress(1), []);
 
   return (
     <div className="page-card dash">
       <div className="dash__top">
         <div>
           <h1 className="page-title">Welcome {first}! 🖐</h1>
-          <p className="page-sub">Well done! You have completed {completed} tests. Keep learning and improving your skill!</p>
+          <p className="page-sub">
+            {statsLoaded
+              ? `Well done! You have completed ${completed} tests. Keep learning and improving your skill!`
+              : "Your dashboard fills up as you take exams, join groups and start courses."}
+          </p>
         </div>
         <button type="button" className="abtn abtn--primary abtn--lg dash__cta" onClick={() => navigate(`/exam?name=${encodeURIComponent(first)}`)}>
           Start an exam
         </button>
       </div>
 
-      <div className="dash__grid">
-        <div className="dash__stats">
-          <Stat icon={statClock} label="Total Time spent (mins)" value="360" />
-          <Stat icon={statGps} label="No. of tests taken" value={String(completed)} />
-          <Stat icon={statPercent} label="Average score (%)" value="80%" extra="(484/600)" />
-          <Stat icon={statAward} label="Courses taken" value={String(continueLearning.length)} />
-        </div>
-        <MiniSchedule />
-        <Proficiency />
-        <Learning />
-      </div>
+      {statsLoaded ? (
+        <div ref={bodyRef}>
+          <div className="dash__grid">
+            <div className="dash__stats">
+              <Stat icon={statClock} label="Total Time spent (mins)" value={360} />
+              <Stat icon={statGps} label="No. of tests taken" value={completed} />
+              <Stat icon={statPercent} label="Average score (%)" value={80} suffix="%" extra="(484/600)" />
+              <Stat icon={statAward} label="Courses taken" value={continueLearning.length} />
+            </div>
+            <MiniSchedule />
+            <Proficiency />
+            <Learning />
+          </div>
 
-      <div className="dash__bottom">
-        <History />
-        <Alerts />
-      </div>
+          <div className="dash__bottom">
+            <History />
+            <Alerts />
+          </div>
+        </div>
+      ) : (
+        <EmptyDashboard onLoad={loadStats} />
+      )}
     </div>
   );
 }
 
-function Stat({ icon, label, value, extra }: { icon: string; label: string; value: string; extra?: string }) {
+function EmptyDashboard({ onLoad }: { onLoad: () => void }) {
+  const [loading, setLoading] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  const load = () => {
+    if (loading) return;
+    setLoading(true);
+    // A short pretend fetch, then the empty state steps aside for the stats.
+    window.setTimeout(() => {
+      if (!ref.current) return onLoad();
+      playEmptyExit(ref.current).then(onLoad);
+    }, 900);
+  };
+
   return (
-    <div className="stat">
+    <section ref={ref} className="dash-empty" aria-labelledby="dash-empty-title">
+      <EmptyIllustration />
+      <h2 id="dash-empty-title" className="dash-empty__title">
+        Nothing to show yet
+      </h2>
+      <p className="dash-empty__text">Your scores, schedule, skills and courses will appear here after your first exam.</p>
+      <button type="button" className="dash-empty__demo" onClick={load} disabled={loading} aria-live="polite">
+        {loading ? (
+          <>
+            <span className="spinner" aria-hidden="true" /> Loading stats
+          </>
+        ) : (
+          "Load demo stats"
+        )}
+      </button>
+    </section>
+  );
+}
+
+function Stat({ icon, label, value, suffix = "", extra }: { icon: string; label: string; value: number; suffix?: string; extra?: string }) {
+  return (
+    <div className="stat" data-motion="container">
       <div className="stat__label">
         <span className="stat__icon">
           <Icon src={icon} size={16} />
@@ -87,7 +144,9 @@ function Stat({ icon, label, value, extra }: { icon: string; label: string; valu
         {label}
       </div>
       <p className="stat__value">
-        {value}
+        <span data-motion="count" data-value={value} data-suffix={suffix}>
+          {`${value}${suffix}`}
+        </span>
         {extra && <span className="stat__extra">{extra}</span>}
       </p>
     </div>
@@ -112,7 +171,7 @@ function MiniSchedule() {
   };
 
   return (
-    <section className="panel mini-sched" aria-label="Schedule">
+    <section className="panel mini-sched" aria-label="Schedule" data-motion="container">
       <div className="panel__top">
         <span className="panel__label">
           <Icon src={calendarIcon} />
@@ -135,7 +194,7 @@ function MiniSchedule() {
           const on = key === selected;
           const has = events.some((e) => e.date === key);
           return (
-            <button key={key} type="button" role="tab" aria-selected={on} className={`day-pill${on ? " day-pill--on" : ""}`} onClick={() => setSelected(key)}>
+            <button key={key} type="button" role="tab" aria-selected={on} className={`day-pill${on ? " day-pill--on" : ""}`} data-motion="item" onClick={() => setSelected(key)}>
               <span className="day-pill__name">{dayShort(d)}</span>
               <span className="day-pill__num">{pad2(d.getDate())}</span>
               {has && !on && <span className="day-pill__dot" aria-hidden="true" />}
@@ -154,7 +213,7 @@ function MiniSchedule() {
           </div>
         ) : (
           dayEvents.map((e) => (
-            <Link key={e.id} to="/schedule" className="mini-sched__item">
+            <Link key={e.id} to="/schedule" className="mini-sched__item" data-motion="item">
               <span className="mini-sched__time">
                 {formatHour(e.start, "long")} - {formatHour(e.end, "long")}
               </span>
@@ -175,7 +234,7 @@ function Proficiency() {
   const data = view === "Frontend lang." ? frontend : lastMonth;
 
   return (
-    <section className="panel prof" aria-label="Proficiency">
+    <section className="panel prof" aria-label="Proficiency" data-motion="container">
       <div className="panel__top">
         <span className="panel__label">
           <Icon src={proficiencyIcon} />
@@ -224,7 +283,7 @@ function Proficiency() {
             {data.map((s) => (
               <div key={s.name} className="prof__col">
                 <div className="prof__track" tabIndex={0} aria-label={`${s.name}: ${s.value}%`}>
-                  <div className="prof__fill" style={{ height: `calc(${s.value}% - 2px)` }} />
+                  <div className="prof__fill" data-motion="bar" style={{ height: `calc(${s.value}% - 2px)` }} />
                   <span className="prof__tip">
                     {s.name} · {s.value}%
                   </span>
@@ -241,7 +300,7 @@ function Proficiency() {
 
 function Learning() {
   return (
-    <section className="panel learning" aria-label="Learning">
+    <section className="panel learning" aria-label="Learning" data-motion="container">
       <div className="panel__top">
         <span className="panel__label">
           <Icon src={awardIcon} />
@@ -253,7 +312,7 @@ function Learning() {
       </div>
       <div className="learning__list">
         {continueLearning.map((c) => (
-          <Link key={c.id} to={`/courses/${c.id}`} className="learn-row">
+          <Link key={c.id} to={`/courses/${c.id}`} className="learn-row" data-motion="item">
             <img className="learn-row__img" src={c.image} alt="" />
             <span className="learn-row__text">
               <span className="learn-row__title">{c.title}</span>
@@ -286,7 +345,7 @@ function History() {
   const rows = all ? history : history.slice(0, 4);
 
   return (
-    <section className="panel history" aria-label="History">
+    <section className="panel history" aria-label="History" data-motion="container">
       <div className="panel__top">
         <span className="panel__label">
           <Icon src={gpsIcon} />
@@ -312,7 +371,7 @@ function History() {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} data-motion="item">
                 <td className="table__ellipsis">{r.name}</td>
                 <td className="table__ellipsis table__content">{r.content}</td>
                 <td>
@@ -370,7 +429,7 @@ function RowMenu({ open, onToggle, onClose, onPick }: { open: boolean; onToggle:
 function Alerts() {
   const { showToast } = useApp();
   return (
-    <section className="panel alerts" aria-label="Alerts">
+    <section className="panel alerts" aria-label="Alerts" data-motion="container">
       <div className="panel__top">
         <span className="panel__label">
           <Icon src={bellBlue} />
