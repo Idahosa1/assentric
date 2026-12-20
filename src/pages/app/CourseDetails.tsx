@@ -14,7 +14,11 @@ import playIcon from "../../assets/app/play.svg";
 import { Icon } from "../../ui/Icon";
 import { useApp } from "../../state/AppState";
 import { courseDescription, findCourse, naira } from "../../data/courses";
+import { descriptions } from "../../data/descriptions";
 import "./courses.css";
+
+// Different crops of the course image give each lesson its own thumbnail.
+const crops = ["50% 45%", "10% 15%", "90% 80%", "15% 85%", "85% 15%", "50% 95%", "0% 50%", "100% 45%"];
 
 const resources = [
   { name: "Course workbook.pdf", size: "12.5MB" },
@@ -78,7 +82,7 @@ export default function CourseDetails() {
             <h1 className="detail__title">{course.title}</h1>
             <div className="detail__desc">
               <h2 className="detail__desc-title">Description</h2>
-              {courseDescription.map((p, i) => (
+              {(descriptions[course.id] ?? courseDescription).map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </div>
@@ -113,12 +117,43 @@ export default function CourseDetails() {
                     </button>
                     {isOpen && (
                       <ul className="toc__lessons">
-                        {ch.lessons.map((l, j) => (
-                          <li key={l}>
-                            <span>{l}</span>
-                            <span>{4 + ((j * 3) % 9)} min</span>
-                          </li>
-                        ))}
+                        {ch.lessons.map((l, j) => {
+                          const n = course.chapters.slice(0, i).reduce((t, c) => t + c.lessons.length, 0) + j;
+                          const done = n < (course.done ?? 0);
+                          const mins = 4 + ((n * 5) % 11);
+                          return (
+                            <li key={l}>
+                              <button type="button" className="lesson" onClick={() => showToast(`Lesson videos are not part of this demo yet`)}>
+                                <span className="lesson__thumb">
+                                  <img src={course.image} alt="" style={{ transformOrigin: crops[n % crops.length], transform: `scale(${1.7 + (n % 3) * 0.35})` }} />
+                                  <span className="lesson__play" aria-hidden="true">
+                                    <svg width="10" height="10" viewBox="0 0 10 10">
+                                      <path d="M2.5 1.6v6.8L8.4 5z" fill="currentColor" />
+                                    </svg>
+                                  </span>
+                                  <span className="lesson__time">{mins}:{String((n * 17) % 60).padStart(2, "0")}</span>
+                                </span>
+                                <span className="lesson__text">
+                                  <span className="lesson__title">{l}</span>
+                                  <span className="lesson__meta">
+                                    Lesson {n + 1} · {mins} min video
+                                  </span>
+                                </span>
+                                {done ? (
+                                  <span className="lesson__status lesson__status--done">
+                                    <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">
+                                      <circle cx="6" cy="6" r="5.5" fill="#eeffef" stroke="#77c87a" />
+                                      <path d="M3.6 6.2l1.6 1.6 3.2-3.4" fill="none" stroke="#77c87a" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                    Completed
+                                  </span>
+                                ) : (
+                                  <span className="lesson__status">{n === (course.done ?? -1) ? "Up next" : ""}</span>
+                                )}
+                              </button>
+                            </li>
+                          );
+                        })}
                       </ul>
                     )}
                   </div>
