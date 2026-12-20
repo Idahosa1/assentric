@@ -60,6 +60,7 @@
 }
 
 .page-title {
+  margin: 0;
   font-size: 1.25rem;
   line-height: 1.625rem;
   font-weight: 600;
@@ -67,7 +68,7 @@
 }
 
 .page-sub {
-  margin-top: 4px;
+  margin: 6px 0 0;
   font-size: 0.75rem;
   line-height: 1.1375rem;
   color: var(--grey-800);

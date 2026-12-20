@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import arrowRight from "../../assets/app/arrow-right.svg";
 import infoCircle from "../../assets/app/info-circle.svg";
@@ -17,6 +17,18 @@ export default function Courses() {
   const learning = continueLearning.filter((c) => matches(c, query));
   const available = availableCourses.filter((c) => matches(c, query));
   const nothing = learning.length === 0 && available.length === 0;
+
+  // The arrow only appears when the cards do not all fit on screen.
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [learning.length]);
 
   return (
     <div className="page-card courses">
@@ -55,7 +67,7 @@ export default function Courses() {
                     </Link>
                   ))}
                 </div>
-                {learning.length > 4 && (
+                {overflows && (
                   <div className="courses__fade">
                     <button
                       type="button"
