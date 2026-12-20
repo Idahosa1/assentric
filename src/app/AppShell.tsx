@@ -35,7 +35,7 @@ const tabs = [
 const placeholders: Record<string, string> = {
   "/dashboard": "Search anything",
   "/courses": "Search course or test",
-  "/schedule": "Search events or participants",
+  "/schedule": "Search event or participant",
   "/groups": "Search project groups",
 };
 

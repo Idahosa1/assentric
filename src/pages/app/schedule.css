@@ -359,7 +359,7 @@
 }
 
 .swatch--on {
-  outline: 2px solid var(--grey-950);
+  outline: 2px solid var(--primary-400);
   outline-offset: 2px;
 }
 
