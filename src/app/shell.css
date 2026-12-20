@@ -36,15 +36,14 @@
 }
 
 .topbar__logo-text {
-  font-size: 20px;
-  line-height: 26px;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
   font-weight: 700;
   color: var(--primary-400);
 }
 
 .topbar__middle {
   flex: 1;
-  max-width: 907px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -56,6 +55,7 @@
   display: flex;
   gap: 16px;
   flex: none;
+  margin-left: auto;
 }
 
 .search {
@@ -85,8 +85,8 @@
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
   color: var(--grey-950);
 }
 
@@ -102,8 +102,8 @@
   border: 1px solid var(--grey-300);
   border-radius: 6px;
   background: #fafafa;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-700);
 }
 
@@ -114,7 +114,7 @@
   border-radius: 50%;
   background: var(--grey-300);
   color: var(--grey-900);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -158,12 +158,13 @@
 .profile__details {
   display: flex;
   flex-direction: column;
-  width: 120px;
+  width: auto;
+  max-width: 13rem;
 }
 
 .profile__name {
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   font-weight: 600;
   color: var(--grey-950);
   overflow: hidden;
@@ -172,8 +173,8 @@
 }
 
 .profile__email {
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-800);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -203,8 +204,8 @@
   gap: 4px;
   padding: 4px 10px 4px 8px;
   border-radius: 8px;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-700);
   text-decoration: none;
   white-space: nowrap;

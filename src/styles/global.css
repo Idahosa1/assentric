@@ -4,6 +4,12 @@
   box-sizing: border-box;
 }
 
+/* The app's type is set in rem, so text grows a little on wide screens:
+   16px up to about 1440px wide, rising to 20px at 2400px and above. */
+html {
+  font-size: clamp(16px, calc(10px + 0.42vw), 20px);
+}
+
 html,
 body,
 #root {

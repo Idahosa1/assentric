@@ -43,16 +43,16 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 500;
   color: var(--grey-950);
 }
 
 .group-card__fac {
   margin: 2px 0 0;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-700);
 }
 
@@ -60,8 +60,8 @@
   margin: 0;
   padding-bottom: 16px;
   border-bottom: 1px dashed var(--grey-500);
-  font-size: 14px;
-  line-height: 20.8px;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   color: var(--grey-700);
 }
 
@@ -82,8 +82,8 @@
   justify-content: center;
   gap: 6px;
   margin: 0 0 20px;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-800);
   text-align: center;
 }
@@ -104,7 +104,7 @@
 
 .join__title {
   margin: 8px 0 0;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--grey-950);
 }
@@ -112,8 +112,8 @@
 .join__about {
   max-width: 480px;
   margin: 16px 0 20px;
-  font-size: 14px;
-  line-height: 20.8px;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   color: var(--grey-700);
 }
 

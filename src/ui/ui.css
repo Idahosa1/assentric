@@ -21,8 +21,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   font-weight: 600;
   color: var(--grey-950);
 }
@@ -50,8 +50,8 @@
   width: auto;
   gap: 4px;
   padding: 4px 6px 4px 8px;
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-950);
 }
 
@@ -60,16 +60,16 @@
 }
 
 .page-title {
-  font-size: 20px;
-  line-height: 26px;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
   font-weight: 600;
   color: var(--grey-950);
 }
 
 .page-sub {
   margin-top: 4px;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-800);
 }
 
@@ -129,22 +129,22 @@
 .abtn--sm {
   padding: 7.5px 12px;
   border-radius: 8px;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
 }
 
 .abtn--md {
   padding: 12px;
   border-radius: 8px;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 
 .abtn--lg {
   padding: 13.5px 12px;
   border-radius: 12px;
-  font-size: 16px;
-  line-height: 20.8px;
+  font-size: 1rem;
+  line-height: 1.3rem;
 }
 
 .abtn:disabled {
@@ -177,8 +177,8 @@
   border: 1px solid #f1f1f1;
   border-radius: 8px;
   background: #fafafa;
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-950);
   white-space: nowrap;
 }
@@ -212,8 +212,8 @@
 }
 
 .avatars__text {
-  font-size: 14px;
-  line-height: 20.8px;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   color: var(--grey-700);
   white-space: nowrap;
 }
@@ -292,8 +292,8 @@
 
 .modal__title {
   margin: 0;
-  font-size: 20px;
-  line-height: 26px;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
   font-weight: 600;
   color: var(--grey-950);
 }
@@ -348,12 +348,15 @@
   border-radius: 12px;
 }
 
+/* The profile menu matches the width of the profile button above it. */
 .popover--menu {
-  width: 180px;
+  left: 0;
+  right: 0;
+  min-width: 0;
 }
 
 .popover__title {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--grey-950);
 }
@@ -365,8 +368,8 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: var(--white);
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-800);
   text-align: left;
   cursor: pointer;
@@ -404,16 +407,16 @@
 }
 
 .empty__title {
-  font-size: 14px;
-  line-height: 20.8px;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   font-weight: 600;
   color: var(--grey-950);
 }
 
 .empty__text {
   max-width: 280px;
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
   color: var(--grey-700);
 }
 
@@ -428,7 +431,7 @@
   border-radius: 12px;
   background: var(--grey-950);
   color: var(--white);
-  font-size: 14px;
+  font-size: 0.875rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   animation: toast-in 0.2s ease-out;
 }
@@ -442,7 +445,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--grey-700);
 }
@@ -455,7 +458,7 @@
   border-radius: 12px;
   background: var(--white);
   box-shadow: var(--shadow-input);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
   color: var(--grey-950);
   outline: 0;
@@ -502,4 +505,12 @@
 
 .modal-actions .abtn {
   min-width: 120px;
+}
+
+@media (max-width: 760px) {
+  /* The profile button is just the avatar on phones, so the menu needs its own width. */
+  .popover--menu {
+    left: auto;
+    min-width: 160px;
+  }
 }

@@ -14,7 +14,7 @@
 .dash__grid {
   display: grid;
   grid-template-columns: minmax(0, 344fr) minmax(0, 500fr) minmax(0, 412fr);
-  grid-template-rows: 97px 320px;
+  grid-template-rows: 6.0625rem 20rem;
   gap: 12px;
 }
 
@@ -54,8 +54,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.75rem;
+  line-height: 1.05rem;
   color: var(--grey-700);
   white-space: nowrap;
 }
@@ -75,15 +75,15 @@
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  font-size: 24px;
-  line-height: 28px;
+  font-size: 1.5rem;
+  line-height: 1.75rem;
   font-weight: 600;
   color: var(--grey-950);
 }
 
 .stat__extra {
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   font-weight: 400;
   color: var(--grey-700);
 }
@@ -101,8 +101,8 @@
 }
 
 .mini-sched__week {
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-800);
 }
 
@@ -138,14 +138,14 @@
 }
 
 .day-pill__name {
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.75rem;
+  line-height: 1.05rem;
   color: var(--grey-700);
 }
 
 .day-pill__num {
-  font-size: 14px;
-  line-height: 20.8px;
+  font-size: 1rem;
+  line-height: 1.4rem;
   font-weight: 600;
   color: var(--grey-950);
 }
@@ -196,14 +196,14 @@
 }
 
 .mini-sched__time {
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.75rem;
+  line-height: 1.05rem;
   color: var(--grey-700);
 }
 
 .mini-sched__title {
-  font-size: 12px;
-  line-height: 18.2px;
+  font-size: 0.875rem;
+  line-height: 1.225rem;
   font-weight: 600;
   color: var(--grey-950);
 }
@@ -228,8 +228,8 @@
   border: 1px solid var(--grey-500);
   border-radius: 6px;
   background: var(--white);
-  font-size: 8px;
-  line-height: 11px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-950);
   cursor: pointer;
 }
@@ -250,11 +250,11 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 246px;
+  height: 15.375rem;
   width: 22px;
   flex: none;
-  font-size: 8px;
-  line-height: 11px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-950);
   text-align: right;
 }
@@ -268,7 +268,7 @@
 .prof__lines {
   position: absolute;
   inset: 6px 0 auto 0;
-  height: 235px;
+  height: 14.6875rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -299,7 +299,7 @@
 .prof__track {
   position: relative;
   width: 100%;
-  height: 232px;
+  height: 14.5rem;
   border: 1px solid #a5d8ff;
   border-radius: 12px;
   background: #dbefff;
@@ -326,7 +326,7 @@
   border-radius: 6px;
   background: var(--grey-950);
   color: var(--white);
-  font-size: 10px;
+  font-size: 0.6875rem;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -399,8 +399,8 @@
 }
 
 .learn-row__title {
-  font-size: 14px;
-  line-height: 20.8px;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   font-weight: 600;
   color: var(--grey-950);
   overflow: hidden;
@@ -409,8 +409,8 @@
 }
 
 .learn-row__sub {
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-700);
 }
 
@@ -423,8 +423,8 @@
 }
 
 .learn-row__lessons {
-  font-size: 10px;
-  line-height: 15.2px;
+  font-size: 0.6875rem;
+  line-height: 0.9625rem;
   color: var(--grey-700);
   text-align: right;
 }
@@ -440,8 +440,8 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
-  line-height: 20.8px;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
   color: var(--grey-950);
 }
 
