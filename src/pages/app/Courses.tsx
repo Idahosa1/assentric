@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { playResumeStrip, revealOnScroll } from "./courses/motion";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import arrowRight from "../../assets/app/arrow-right.svg";
 import infoCircle from "../../assets/app/info-circle.svg";
@@ -18,6 +19,19 @@ export default function Courses() {
   const available = availableCourses.filter((c) => matches(c, query));
   const nothing = learning.length === 0 && available.length === 0;
 
+  // Motion plays once per visit to the page, not on every search keystroke.
+  const pageRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    const tl = playResumeStrip(root);
+    const stop = revealOnScroll(root, ".course-card");
+    return () => {
+      tl.progress(1);
+      stop();
+    };
+  }, []);
+
   // The arrow only appears when the cards do not all fit on screen.
   const [overflows, setOverflows] = useState(false);
   useEffect(() => {
@@ -31,7 +45,7 @@ export default function Courses() {
   }, [learning.length]);
 
   return (
-    <div className="page-card courses">
+    <div className="page-card courses" ref={pageRef}>
       {nothing ? (
         <div className="empty">
           <p className="empty__title">No courses match "{query}"</p>
@@ -58,7 +72,12 @@ export default function Courses() {
                       <span className="resume-card__progress">
                         <Gauge done={c.done ?? 0} total={c.lessons} />
                         <span className="resume-card__meta">
-                          <span>{Math.round(((c.done ?? 0) / c.lessons) * 100)}% complete</span>
+                          <span>
+                            <span data-motion="count" data-value={Math.round(((c.done ?? 0) / c.lessons) * 100)}>
+                              {String(Math.round(((c.done ?? 0) / c.lessons) * 100))}
+                            </span>
+                            % complete
+                          </span>
                           <span>
                             {c.done}/{c.lessons} lessons
                           </span>
