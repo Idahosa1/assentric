@@ -514,3 +514,13 @@
     min-width: 160px;
   }
 }
+
+/* Menu options always stay on one line; the menu grows to fit them. */
+.popover:not(.popover--bell):not(.popover--menu) {
+  width: max-content;
+}
+
+.menu-item,
+.select-btn {
+  white-space: nowrap;
+}
