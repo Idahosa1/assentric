@@ -317,7 +317,8 @@
 .hero {
   position: relative;
   flex: 0 0 auto;
-  width: min(708px, 49.2vw);
+  /* Keep the Figma proportion (708 of 1440) at every screen width */
+  width: 49.2%;
   min-height: 600px;
   border-radius: var(--radius-xl);
   overflow: hidden;
