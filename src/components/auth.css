@@ -387,7 +387,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
 }
 
 .hero__avatars {
@@ -410,12 +410,14 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
-  color: var(--grey-500);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .hero__stars img {
-  margin: 1px;
+  margin: 0;
 }
 
 /* The image card keeps fixed pixel sizes so it always fits the glass panel. */
@@ -433,7 +435,8 @@
 .hero__copy-sub {
   font-size: 14px;
   line-height: 20.8px;
-  color: var(--grey-300);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 /* ---------- Toast ---------- */

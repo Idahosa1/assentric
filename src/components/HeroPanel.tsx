@@ -38,7 +38,7 @@ export function HeroPanel({ image }: { image: string }) {
             ))}
           </div>
           <div className="hero__stars">
-            <img src={star} width={10} height={10} alt="" />
+            <img src={star} width={14} height={14} alt="" />
             <span>4.6 out of 5</span>
           </div>
         </div>
