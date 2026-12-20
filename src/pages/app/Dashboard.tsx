@@ -23,7 +23,7 @@ import { useClickOutside } from "../../ui/useClickOutside";
 import { firstNameOf, useApp } from "../../state/AppState";
 import { continueLearning } from "../../data/courses";
 import { history, type Badge } from "../../data/history";
-import { frontend, lastMonth } from "../../data/proficiency";
+import { backend, frontend } from "../../data/proficiency";
 import {
   DEMO_TODAY,
   addDays,
@@ -42,7 +42,7 @@ import { playDashboardIntro, playEmptyExit } from "./dashboard/intro";
 import "./dashboard.css";
 
 export default function Dashboard() {
-  const { user, statsLoaded, statsIntro, loadStats, endStatsIntro } = useApp();
+  const { user, statsLoaded, statsIntro, statsRun, loadStats, replayStats, endStatsIntro } = useApp();
   const navigate = useNavigate();
   const first = firstNameOf(user.name);
   const completed = history.length;
@@ -54,7 +54,7 @@ export default function Dashboard() {
     if (!statsLoaded || !statsIntro || !bodyRef.current) return;
     introRef.current = playDashboardIntro(bodyRef.current);
     endStatsIntro();
-  }, [statsLoaded, statsIntro, endStatsIntro]);
+  }, [statsLoaded, statsIntro, statsRun, endStatsIntro]);
   // Leaving mid-intro snaps everything to its final state.
   useLayoutEffect(() => () => void introRef.current?.progress(1), []);
 
@@ -69,13 +69,23 @@ export default function Dashboard() {
               : "Your dashboard fills up as you take exams, join groups and start courses."}
           </p>
         </div>
+        <div className="dash__actions">
+          {statsLoaded && (
+            <button type="button" className="demo-pill" onClick={replayStats} title="Demo only: play the load animation again">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 2.5V5.5H10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Replay animation
+            </button>
+          )}
         <button type="button" className="abtn abtn--primary abtn--lg dash__cta" onClick={() => navigate(`/exam?name=${encodeURIComponent(first)}`)}>
           Start an exam
         </button>
+        </div>
       </div>
 
       {statsLoaded ? (
-        <div ref={bodyRef}>
+        <div ref={bodyRef} key={statsRun}>
           <div className="dash__grid">
             <div className="dash__stats">
               <Stat icon={statClock} label="Total Time spent (mins)" value={360} />
@@ -121,7 +131,7 @@ function EmptyDashboard({ onLoad }: { onLoad: () => void }) {
         Nothing to show yet
       </h2>
       <p className="dash-empty__text">Your scores, schedule, skills and courses will appear here after your first exam.</p>
-      <button type="button" className="dash-empty__demo" onClick={load} disabled={loading} aria-live="polite">
+      <button type="button" className="demo-pill dash-empty__demo" onClick={load} disabled={loading} aria-live="polite">
         {loading ? (
           <>
             <span className="spinner" aria-hidden="true" /> Loading stats
@@ -227,11 +237,11 @@ function MiniSchedule() {
 }
 
 function Proficiency() {
-  const [view, setView] = useState<"Frontend lang." | "Last month">("Frontend lang.");
+  const [view, setView] = useState<"Frontend language" | "Backend language">("Frontend language");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, open, () => setOpen(false));
-  const data = view === "Frontend lang." ? frontend : lastMonth;
+  const data = view === "Frontend language" ? frontend : backend;
 
   return (
     <section className="panel prof" aria-label="Proficiency" data-motion="container">
@@ -247,7 +257,7 @@ function Proficiency() {
           </button>
           {open && (
             <div className="popover" role="menu">
-              {(["Frontend lang.", "Last month"] as const).map((v) => (
+              {(["Frontend language", "Backend language"] as const).map((v) => (
                 <button
                   key={v}
                   type="button"
@@ -280,15 +290,17 @@ function Proficiency() {
             ))}
           </div>
           <div className="prof__bars">
-            {data.map((s) => (
-              <div key={s.name} className="prof__col">
+            {data.map((s, i) => (
+              <div key={i} className="prof__col">
                 <div className="prof__track" tabIndex={0} aria-label={`${s.name}: ${s.value}%`}>
                   <div className="prof__fill" data-motion="bar" style={{ height: `calc(${s.value}% - 2px)` }} />
                   <span className="prof__tip">
                     {s.name} · {s.value}%
                   </span>
                 </div>
-                <Icon src={s.icon} w={s.w} h={s.h} className="prof__icon" />
+                <span key={s.name} className="prof__icon-wrap" title={s.name}>
+                  <Icon src={s.icon} w={s.w} h={s.h} className="prof__icon" />
+                </span>
               </div>
             ))}
           </div>

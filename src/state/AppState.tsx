@@ -23,13 +23,33 @@ type AppState = {
   statsLoaded: boolean;
   /** True from the moment stats load until the dashboard has played its intro. */
   statsIntro: boolean;
+  /** Bumped on each replay so the dashboard remounts and plays again. */
+  statsRun: number;
   loadStats: () => void;
+  replayStats: () => void;
   clearStats: () => void;
   endStatsIntro: () => void;
   toast: string | null;
   showToast: (msg: string) => void;
   clearToast: () => void;
 };
+
+const DEMO_KEY = "assentric-demo-stats";
+function readDemoFlag() {
+  try {
+    return sessionStorage.getItem(DEMO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function writeDemoFlag(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(DEMO_KEY, "1");
+    else sessionStorage.removeItem(DEMO_KEY);
+  } catch {
+    /* storage can be blocked; the demo still works without it */
+  }
+}
 
 const Ctx = createContext<AppState | null>(null);
 
@@ -39,8 +59,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [joinedGroup, setJoinedGroup] = useState<number | null>(null);
   const [enrolled, setEnrolled] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
-  const [statsLoaded, setStatsLoaded] = useState(false);
-  const [statsIntro, setStatsIntro] = useState(false);
+  // Demo convenience: remember for this browser tab that stats were loaded, so a
+  // page refresh replays the dashboard animation instead of going back to empty.
+  const [statsLoaded, setStatsLoaded] = useState(() => readDemoFlag());
+  const [statsIntro, setStatsIntro] = useState(() => readDemoFlag());
+  const [statsRun, setStatsRun] = useState(0);
 
   const addEvent = useCallback((e: Omit<CalEvent, "id">) => {
     setEvents((prev) => [...prev, { ...e, id: `u${Date.now()}` }]);
@@ -66,6 +89,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       signOut: () => {
         setUser(DEFAULT_USER);
         setStatsLoaded(false);
+        writeDemoFlag(false);
       },
       events,
       addEvent,
@@ -77,20 +101,27 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleEnroll,
       statsLoaded,
       statsIntro,
+      statsRun,
       loadStats: () => {
         setStatsLoaded(true);
+        setStatsIntro(true);
+        writeDemoFlag(true);
+      },
+      replayStats: () => {
+        setStatsRun((n) => n + 1);
         setStatsIntro(true);
       },
       clearStats: () => {
         setStatsLoaded(false);
         setStatsIntro(false);
+        writeDemoFlag(false);
       },
       endStatsIntro: () => setStatsIntro(false),
       toast,
       showToast: setToast,
       clearToast: () => setToast(null),
     }),
-    [user, events, addEvent, removeEvent, joinedGroup, enrolled, toggleEnroll, toast, statsLoaded, statsIntro],
+    [user, events, addEvent, removeEvent, joinedGroup, enrolled, toggleEnroll, toast, statsLoaded, statsIntro, statsRun],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
