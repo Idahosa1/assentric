@@ -682,3 +682,218 @@
     align-items: stretch;
   }
 }
+
+/* ---------- Phone layout ---------- */
+.dash--phone .dash__top {
+  margin-bottom: 16px;
+}
+
+.dash--phone .dash__actions:empty {
+  display: none;
+}
+
+.dash--phone .dash__actions {
+  align-items: flex-start;
+}
+
+/* Room under the card for the pinned "Start an exam" button. */
+.dash--phone {
+  margin-bottom: 84px;
+}
+
+.dash-m {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dash-m .dash__stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dash-m .stat {
+  min-height: 82px;
+  border-color: var(--grey-300);
+  border-radius: 12px;
+}
+
+.dash-m .stat__label {
+  font-size: 0.625rem;
+  line-height: 0.95rem;
+}
+
+.dash-m .stat__value {
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+}
+
+.dash-m .stat__extra {
+  font-size: 0.625rem;
+  line-height: 0.95rem;
+}
+
+.dash-m .panel {
+  border-color: var(--grey-300);
+}
+
+.segment {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.segment__tabs {
+  position: relative;
+  display: flex;
+}
+
+.segment__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  background: var(--white);
+  font-size: 0.875rem;
+  line-height: 1.3rem;
+  color: var(--grey-700);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.segment__tab--on {
+  color: var(--primary-400);
+}
+
+.segment__tab:focus-visible {
+  outline: 2px solid var(--primary-300);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.segment__ink {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% / 3);
+  height: 2px;
+  background: var(--primary-400);
+  transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.segment__panel > .panel {
+  height: 320px;
+}
+
+.dash-m .alerts {
+  min-height: 300px;
+}
+
+/* History as a list */
+.hlist {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hlist__row {
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.hlist__row:last-child {
+  border-bottom: 0;
+}
+
+.hlist__btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.hlist__btn:active,
+.hlist__btn[aria-expanded="true"] {
+  background: #fafafa;
+}
+
+.hlist__btn:focus-visible {
+  outline: 2px solid var(--primary-300);
+  outline-offset: -2px;
+}
+
+.hlist__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hlist__name,
+.hlist__content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hlist__name {
+  font-size: 0.875rem;
+  line-height: 1.3rem;
+  color: var(--grey-950);
+}
+
+.hlist__content {
+  font-size: 0.75rem;
+  line-height: 1.1375rem;
+  color: var(--grey-800);
+}
+
+.hlist__score {
+  flex: none;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--grey-950);
+  font-variant-numeric: tabular-nums;
+}
+
+.hlist__menu {
+  top: calc(100% - 4px);
+}
+
+/* Pinned call to action, over a soft white blur */
+.dash-m__cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 20px 32px calc(20px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.dash-m__cta .abtn {
+  width: 100%;
+  height: 48px;
+  font-size: 1rem;
+  border-radius: 12px;
+}
+
+/* Phone: course titles get two lines instead of an early ellipsis. */
+.dash-m .learn-row__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}

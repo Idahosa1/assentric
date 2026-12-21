@@ -525,3 +525,15 @@
 .select-btn {
   white-space: nowrap;
 }
+
+@media (max-width: 760px) {
+  .toast {
+    width: max-content;
+    max-width: calc(100vw - 40px);
+    text-align: center;
+  }
+  /* Sit above the dashboard's pinned button. */
+  .shell:has(.dash-m__cta) .toast {
+    bottom: 100px;
+  }
+}

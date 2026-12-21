@@ -20,6 +20,7 @@ import bellDuotone from "../../assets/app/bell-duotone.svg";
 import { Icon } from "../../ui/Icon";
 import { Gauge } from "../../ui/Gauge";
 import { useClickOutside } from "../../ui/useClickOutside";
+import { PHONE_QUERY, useMediaQuery } from "../../ui/useMediaQuery";
 import { firstNameOf, useApp } from "../../state/AppState";
 import { continueLearning } from "../../data/courses";
 import { history, type Badge } from "../../data/history";
@@ -47,6 +48,8 @@ export default function Dashboard() {
   const first = firstNameOf(user.name);
   const completed = history.length;
   const bodyRef = useRef<HTMLDivElement>(null);
+  const phone = useMediaQuery(PHONE_QUERY);
+  const startExam = () => navigate(`/exam?name=${encodeURIComponent(first)}`);
 
   // Play the load-in once, right after "Load demo stats", before the first paint.
   const introRef = useRef<ReturnType<typeof playDashboardIntro> | null>(null);
@@ -59,7 +62,7 @@ export default function Dashboard() {
   useLayoutEffect(() => () => void introRef.current?.progress(1), []);
 
   return (
-    <div className="page-card dash">
+    <div className={`page-card dash${phone ? " dash--phone" : ""}`}>
       <div className="dash__top">
         <div>
           <h1 className="page-title">Welcome {first}! 🖐</h1>
@@ -78,13 +81,27 @@ export default function Dashboard() {
               Replay animation
             </button>
           )}
-        <button type="button" className="abtn abtn--primary abtn--lg dash__cta" onClick={() => navigate(`/exam?name=${encodeURIComponent(first)}`)}>
-          Start an exam
-        </button>
+          {!phone && (
+            <button type="button" className="abtn abtn--primary abtn--lg dash__cta" onClick={startExam}>
+              Start an exam
+            </button>
+          )}
         </div>
       </div>
 
-      {statsLoaded ? (
+      {statsLoaded && phone ? (
+        <div ref={bodyRef} key={statsRun} className="dash-m">
+          <div className="dash__stats">
+            <Stat icon={statClock} label="Total Time spent (mins)" value={360} />
+            <Stat icon={statGps} label="No. of tests taken" value={completed} />
+            <Stat icon={statPercent} label="Average score (%)" value={80} suffix="%" extra="(484/600)" />
+            <Stat icon={statAward} label="Courses taken" value={continueLearning.length} />
+          </div>
+          <PhoneSections />
+          <HistoryList />
+          <Alerts />
+        </div>
+      ) : statsLoaded ? (
         <div ref={bodyRef} key={statsRun}>
           <div className="dash__grid">
             <div className="dash__stats">
@@ -106,7 +123,159 @@ export default function Dashboard() {
       ) : (
         <EmptyDashboard onLoad={loadStats} />
       )}
+
+      {phone && (
+        <div className="dash-m__cta">
+          <button type="button" className="abtn abtn--primary abtn--lg" onClick={startExam}>
+            Start an exam
+          </button>
+        </div>
+      )}
     </div>
+  );
+}
+
+/* ---------- Phone layout ---------- */
+
+const SECTIONS = ["Schedule", "Proficiency", "Learning"] as const;
+type Section = (typeof SECTIONS)[number];
+
+// On phones, schedule, proficiency and learning share one slot behind tabs.
+function PhoneSections() {
+  const [tab, setTab] = useState<Section>("Schedule");
+  const index = SECTIONS.indexOf(tab);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const firstRun = useRef(true);
+
+  // The first panel arrives with the dashboard intro; later switches play their own entrance.
+  useLayoutEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    if (!slotRef.current) return;
+    const tl = playDashboardIntro(slotRef.current);
+    return () => void tl.progress(1);
+  }, [tab]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (index + step + SECTIONS.length) % SECTIONS.length;
+    setTab(SECTIONS[next]);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <div className="segment">
+      <div className="segment__tabs" role="tablist" aria-label="Dashboard sections" onKeyDown={onKey} data-motion="item">
+        {SECTIONS.map((s, i) => (
+          <button
+            key={s}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`seg-tab-${s}`}
+            aria-selected={s === tab}
+            aria-controls="seg-panel"
+            tabIndex={s === tab ? 0 : -1}
+            className={`segment__tab${s === tab ? " segment__tab--on" : ""}`}
+            onClick={() => setTab(s)}
+          >
+            {s}
+          </button>
+        ))}
+        <span className="segment__ink" style={{ transform: `translateX(${index * 100}%)` }} aria-hidden="true" />
+      </div>
+      <div ref={slotRef} id="seg-panel" role="tabpanel" aria-labelledby={`seg-tab-${tab}`} className="segment__panel" key={tab}>
+        {tab === "Schedule" ? <MiniSchedule /> : tab === "Proficiency" ? <Proficiency /> : <Learning />}
+      </div>
+    </div>
+  );
+}
+
+// History without a table: each test is one row, and tapping it opens its actions.
+function HistoryList() {
+  const { showToast } = useApp();
+  const [all, setAll] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
+  const rows = all ? history : history.slice(0, 4);
+
+  return (
+    <section className="panel history history--list" aria-label="History" data-motion="container">
+      <div className="panel__top">
+        <span className="panel__label">
+          <Icon src={gpsIcon} />
+          History
+        </span>
+        <button type="button" className="open-btn open-btn--pill" onClick={() => setAll(!all)}>
+          {all ? "Show less" : "View All"}
+          <Icon src={arrowUpSmall} size={12} className={all ? "" : "icon-45"} />
+        </button>
+      </div>
+      <ul className="hlist">
+        {rows.map((r) => (
+          <HistoryRow
+            key={r.id}
+            name={r.name}
+            content={r.content}
+            percentile={r.percentile}
+            open={menu === r.id}
+            onToggle={() => setMenu(menu === r.id ? null : r.id)}
+            onClose={() => setMenu(null)}
+            onPick={(label) => {
+              setMenu(null);
+              showToast(`${label} for "${r.name}" is not part of this demo yet`);
+            }}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function HistoryRow({
+  name,
+  content,
+  percentile,
+  open,
+  onToggle,
+  onClose,
+  onPick,
+}: {
+  name: string;
+  content: string;
+  percentile: number;
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  onPick: (l: string) => void;
+}) {
+  const ref = useRef<HTMLLIElement>(null);
+  useClickOutside(ref, open, onClose);
+  return (
+    <li ref={ref} className="hlist__row popover-anchor" data-motion="item">
+      <button type="button" className="hlist__btn" aria-expanded={open} aria-haspopup="menu" onClick={onToggle}>
+        <span className="hlist__text">
+          <span className="hlist__name">{name}</span>
+          <span className="hlist__content">{content}</span>
+        </span>
+        <span className="hlist__score">{percentile}%</span>
+      </button>
+      {open && (
+        <div className="popover hlist__menu" role="menu">
+          {["View result", "Retake test", "Share result"].map((l) => (
+            <button key={l} type="button" role="menuitem" className="menu-item" onClick={() => onPick(l)}>
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+    </li>
   );
 }
 
