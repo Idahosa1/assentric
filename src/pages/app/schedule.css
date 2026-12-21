@@ -421,3 +421,56 @@
     height: 56px;
   }
 }
+
+/* Phones: the whole week fits the screen width, like a phone calendar.
+   Columns share the width, labels shrink and events show their title only. */
+@media (max-width: 760px) {
+  .cal {
+    --time-col: 34px;
+    overflow-x: visible;
+  }
+  .cal__days,
+  .cal__body,
+  .cal__scroll {
+    min-width: 0;
+  }
+  .cal__days,
+  .cal__body {
+    grid-template-columns: var(--time-col) repeat(var(--cols), minmax(0, 1fr));
+  }
+  .cal__times span {
+    font-size: 0.5625rem;
+    line-height: 0.8rem;
+  }
+  .cal--multi .cal__day {
+    height: 52px;
+    gap: 2px;
+    border-radius: 8px;
+  }
+  .cal--multi .cal__dow {
+    font-size: 0.625rem;
+    line-height: 0.875rem;
+  }
+  .cal--multi .cal__date {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+  .cal--multi .cal-ev {
+    left: 1px;
+    right: 1px;
+    padding: 3px 2px;
+    border-radius: 4px;
+  }
+  .cal--multi .cal-ev__title {
+    font-size: 0.5625rem;
+    line-height: 0.75rem;
+    white-space: normal;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+  .cal--multi .cal-ev__time {
+    display: none;
+  }
+}

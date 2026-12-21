@@ -139,7 +139,7 @@ export default function Schedule() {
           }}
         />
       ) : (
-        <div className="cal" style={{ ["--cols" as string]: days.length }}>
+        <div className={`cal${days.length > 1 ? " cal--multi" : ""}`} style={{ ["--cols" as string]: days.length }}>
           <div className="cal__days">
             <span />
             {days.map((d) => {
